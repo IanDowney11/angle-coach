@@ -76,7 +76,7 @@ function render() {
   const meter = document.getElementById('goal-meter');
   const ball = store.state.tokens.find((t) => t.type === 'ball');
   const keeper = store.state.tokens.find((t) => t.type === 'keeper');
-  if (ball && keeper) {
+  if (ball) {
     const fraction = openGoalFraction(ball, keeper);
     const pct = Math.round(fraction * 100);
     meter.style.display = '';

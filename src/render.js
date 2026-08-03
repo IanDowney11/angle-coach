@@ -15,6 +15,9 @@ const MARGIN = 4;
 export const BIN_CENTER = { x: PITCH.depth - 3.2, y: PITCH.width - 3.2 };
 export const BIN_RADIUS = 2.4;
 
+export const OPEN_COLOR = '#22e07a';
+export const BLOCKED_COLOR = '#ff4d4d';
+
 const TOKEN_STYLE = {
   ball: { r: 1.1, fill: '#fff8dc', stroke: '#b8860b', label: '' },
   keeper: { r: 1.9, fill: '#9b5de5', stroke: '#5e2ba8', label: 'GK' },
@@ -30,6 +33,17 @@ function el(tag, attrs = {}) {
 
 function polyPoints(poly) {
   return poly.map((p) => `${p.x},${p.y}`).join(' ');
+}
+
+function goalBar(top, bottom, color) {
+  const g = el('g');
+  g.appendChild(
+    el('line', { x1: 0.02, y1: top, x2: 0.02, y2: bottom, stroke: color, 'stroke-width': 0.6, opacity: 0.45 })
+  );
+  g.appendChild(
+    el('line', { x1: 0.02, y1: top, x2: 0.02, y2: bottom, stroke: color, 'stroke-width': 0.28, opacity: 0.95 })
+  );
+  return g;
 }
 
 export function createPitch(container) {
@@ -221,34 +235,14 @@ export function renderState(layers, state, boundsRect) {
       );
     }
 
-    // Open goal highlight, only meaningful once a keeper is on the pitch.
+    // Goal-mouth availability: green where the striker can score, red
+    // where the keeper's shadow blocks it. Green-only (fully open) when
+    // there's no keeper at all.
     const keeper = state.tokens.find((t) => t.type === 'keeper');
-    if (keeper) {
-      const coverage = goalCoverage(ball, keeper);
-      const open = openGoalSegments(coverage);
-      for (const [top, bottom] of open) {
-        goalLayer.appendChild(
-          el('line', {
-            x1: 0.02,
-            y1: top,
-            x2: 0.02,
-            y2: bottom,
-            stroke: '#ffffff',
-            'stroke-width': 0.6,
-            opacity: 0.5,
-          })
-        );
-        goalLayer.appendChild(
-          el('line', {
-            x1: 0.02,
-            y1: top,
-            x2: 0.02,
-            y2: bottom,
-            stroke: '#fffde7',
-            'stroke-width': 0.28,
-          })
-        );
-      }
+    const coverage = keeper ? goalCoverage(ball, keeper) : null;
+    if (coverage) goalLayer.appendChild(goalBar(coverage[0], coverage[1], BLOCKED_COLOR));
+    for (const [top, bottom] of openGoalSegments(coverage)) {
+      goalLayer.appendChild(goalBar(top, bottom, OPEN_COLOR));
     }
   }
 

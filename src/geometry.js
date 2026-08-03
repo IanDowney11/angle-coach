@@ -121,7 +121,7 @@ export function arcHalfAngle(dx, radius) {
 // Fraction (0..1) of the goal mouth that's still lit, given the keeper's
 // position. 1 means fully open (no keeper, or shadow missing the goal).
 export function openGoalFraction(ball, keeperPos) {
-  const coverage = goalCoverage(ball, keeperPos);
+  const coverage = keeperPos ? goalCoverage(ball, keeperPos) : null;
   const openLength = openGoalSegments(coverage).reduce((sum, [a, b]) => sum + (b - a), 0);
   return openLength / (GOAL_BOTTOM - GOAL_TOP);
 }

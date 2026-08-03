@@ -8,6 +8,8 @@ import { CENTER_X, CENTER_Z, toWorld } from './three/coords.js';
 
 const TOKEN_COLOR = { keeper: 0x9b5de5, defender: 0xef476f, attacker: 0x3a86ff };
 const TOKEN_LABEL = { keeper: 'GK', defender: 'D', attacker: 'A' };
+const OPEN_COLOR = 0x22e07a;
+const BLOCKED_COLOR = 0xff4d4d;
 
 function clamp(v, min, max) {
   return Math.min(max, Math.max(min, v));
@@ -168,16 +170,16 @@ export function createThreeView(container, store) {
     return new THREE.Mesh(geo, mat);
   }
 
-  function goalGlow(top, bottom) {
+  function goalGlow(top, bottom, color) {
     const a = toWorld({ x: 0, y: top });
     const b = toWorld({ x: 0, y: bottom });
     const height = 2.3;
     const mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(Math.abs(b.z - a.z), height),
       new THREE.MeshBasicMaterial({
-        color: 0xfffde7,
+        color,
         transparent: true,
-        opacity: 0.4,
+        opacity: 0.45,
         side: THREE.DoubleSide,
         depthWrite: false,
       })
@@ -199,11 +201,10 @@ export function createThreeView(container, store) {
     decalGroup.add(groundTriangle(shotCone(ball), 0xffd54f, 0.32));
 
     const keeper = store.state.tokens.find((t) => t.type === 'keeper');
-    if (keeper) {
-      const coverage = goalCoverage(ball, keeper);
-      for (const [a, b] of openGoalSegments(coverage)) {
-        decalGroup.add(goalGlow(a, b));
-      }
+    const coverage = keeper ? goalCoverage(ball, keeper) : null;
+    if (coverage) decalGroup.add(goalGlow(coverage[0], coverage[1], BLOCKED_COLOR));
+    for (const [a, b] of openGoalSegments(coverage)) {
+      decalGroup.add(goalGlow(a, b, OPEN_COLOR));
     }
   }
 
