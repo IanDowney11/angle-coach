@@ -260,7 +260,12 @@ export function renderState(layers, state, boundsRect) {
     }
   }
 
-  for (const t of state.tokens) {
+  // The ball renders last (on top) so it never gets lost under a
+  // larger, overlapping attacker disc.
+  const drawOrder = [...state.tokens].sort(
+    (a, b) => (a.type === 'ball' ? 1 : 0) - (b.type === 'ball' ? 1 : 0)
+  );
+  for (const t of drawOrder) {
     tokenLayer.appendChild(renderToken(t));
   }
 }

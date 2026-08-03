@@ -21,12 +21,14 @@ function distToBin(p) {
 
 export function setupDragging(svg, store) {
   let draggingId = null;
+  let draggingType = null;
   const binTarget = () => svg.querySelector('.bin-target');
 
   const onPointerDown = (e) => {
     const tokenEl = e.target.closest('.token');
     if (!tokenEl) return;
     draggingId = tokenEl.getAttribute('data-id');
+    draggingType = tokenEl.getAttribute('data-type');
     tokenEl.setPointerCapture(e.pointerId);
     e.preventDefault();
   };
@@ -38,17 +40,22 @@ export function setupDragging(svg, store) {
     const y = clamp(p.y, 0, PITCH.width);
     store.moveToken(draggingId, x, y);
 
-    const bin = binTarget();
-    if (bin) bin.classList.toggle('bin-armed', distToBin(p) < BIN_RADIUS * 1.4);
+    if (draggingType !== 'ball') {
+      const bin = binTarget();
+      if (bin) bin.classList.toggle('bin-armed', distToBin(p) < BIN_RADIUS * 1.4);
+    }
   };
 
   const onPointerUp = (e) => {
     if (!draggingId) return;
-    const p = clientToSvgPoint(svg, e.clientX, e.clientY);
-    if (distToBin(p) < BIN_RADIUS) {
-      store.removeToken(draggingId);
+    if (draggingType === 'ball') {
+      store.dropBall();
+    } else {
+      const p = clientToSvgPoint(svg, e.clientX, e.clientY);
+      if (distToBin(p) < BIN_RADIUS) store.removeToken(draggingId);
     }
     draggingId = null;
+    draggingType = null;
     const bin = binTarget();
     if (bin) bin.classList.remove('bin-armed');
   };

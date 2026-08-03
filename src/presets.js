@@ -8,6 +8,7 @@ export const PRESETS = {
     label: '1v1 + Keeper',
     tokens: () => [
       token('ball', 30, PITCH.width / 2 + 6),
+      token('attacker', 30, PITCH.width / 2 + 6),
       token('keeper', 4, PITCH.width / 2),
     ],
   },
@@ -15,6 +16,7 @@ export const PRESETS = {
     label: 'Press the Winger',
     tokens: () => [
       token('ball', 38, 8),
+      token('attacker', 38, 8),
       token('defender', 28, 16),
     ],
   },

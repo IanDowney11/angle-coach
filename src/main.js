@@ -3,6 +3,7 @@ import { createStore } from './state.js';
 import { createPitch, renderState } from './render.js';
 import { setupDragging } from './interactions.js';
 import { PRESETS } from './presets.js';
+import { openGoalFraction } from './geometry.js';
 
 const app = document.getElementById('app');
 
@@ -25,6 +26,12 @@ app.innerHTML = `
     <div class="toolbar-group">
       <button class="btn toggle-btn" id="toggle-shadows">Hide Shadows</button>
       <button class="btn toggle-btn" id="toggle-attacker-shadows">Attacker Shadows: Off</button>
+    </div>
+    <div class="toolbar-group" id="goal-meter">
+      <span class="goal-meter-label">Goal Open</span>
+      <div class="goal-meter-track"><div class="goal-meter-fill" id="goal-meter-fill"></div></div>
+      <span class="goal-meter-pct" id="goal-meter-pct"></span>
+      <button class="btn toggle-btn" id="toggle-percent">Show %</button>
     </div>
   </header>
   <main class="pitch-container" id="pitch-container"></main>
@@ -53,6 +60,24 @@ function render() {
   document.querySelectorAll('.preset-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.preset === store.state.lastPreset);
   });
+
+  const meter = document.getElementById('goal-meter');
+  const ball = store.state.tokens.find((t) => t.type === 'ball');
+  const keeper = store.state.tokens.find((t) => t.type === 'keeper');
+  if (ball && keeper) {
+    const fraction = openGoalFraction(ball, keeper);
+    const pct = Math.round(fraction * 100);
+    meter.style.display = '';
+    document.getElementById('goal-meter-fill').style.width = `${pct}%`;
+    const pctLabel = document.getElementById('goal-meter-pct');
+    pctLabel.textContent = `${pct}%`;
+    pctLabel.style.visibility = store.state.showGoalPercent ? 'visible' : 'hidden';
+    const pctBtn = document.getElementById('toggle-percent');
+    pctBtn.textContent = store.state.showGoalPercent ? 'Hide %' : 'Show %';
+    pctBtn.classList.toggle('active', store.state.showGoalPercent);
+  } else {
+    meter.style.display = 'none';
+  }
 }
 
 store.subscribe(render);
@@ -71,3 +96,5 @@ document.querySelectorAll('.preset-btn').forEach((btn) => {
 document.querySelectorAll('.add-btn').forEach((btn) => {
   btn.addEventListener('click', () => store.addToken(btn.dataset.type));
 });
+
+document.getElementById('toggle-percent').addEventListener('click', () => store.toggleGoalPercent());

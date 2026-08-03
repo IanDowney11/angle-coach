@@ -46,6 +46,7 @@ body {
   display: flex;
   gap: 0.4rem;
   flex-wrap: wrap;
+  align-items: center;
 }
 
 .btn {
@@ -79,6 +80,35 @@ body {
 .btn-reset {
   background: #3a2020;
   border-color: #5a2c2c;
+}
+
+.goal-meter-label {
+  font-size: 0.85rem;
+  opacity: 0.75;
+  align-self: center;
+}
+
+.goal-meter-track {
+  width: 90px;
+  height: 14px;
+  border-radius: 7px;
+  background: #2b3a67;
+  overflow: hidden;
+  border: 1px solid var(--panel-border);
+  align-self: center;
+}
+
+.goal-meter-fill {
+  height: 100%;
+  background: #ffd54f;
+  transition: width 0.1s linear;
+}
+
+.goal-meter-pct {
+  font-size: 0.85rem;
+  font-weight: 700;
+  min-width: 2.4rem;
+  align-self: center;
 }
 
 .pitch-container {
