@@ -108,6 +108,16 @@ export function openGoalSegments(coverage) {
   return segments;
 }
 
+// Half-angle (degrees, from the +x axis) at which a circle of `radius`
+// crosses a vertical line `dx` away from its center — used to trim the
+// penalty arc to the portion outside the box. Shared by the 2-D SVG and
+// 3-D pitch-marking renderers so both draw the same arc.
+export function arcHalfAngle(dx, radius) {
+  if (dx >= radius) return 0;
+  if (dx <= -radius) return 180;
+  return (Math.acos(dx / radius) * 180) / Math.PI;
+}
+
 // Fraction (0..1) of the goal mouth that's still lit, given the keeper's
 // position. 1 means fully open (no keeper, or shadow missing the goal).
 export function openGoalFraction(ball, keeperPos) {

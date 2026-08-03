@@ -33,8 +33,20 @@ app.innerHTML = `
       <span class="goal-meter-pct" id="goal-meter-pct"></span>
       <button class="btn toggle-btn" id="toggle-percent">Show %</button>
     </div>
+    <div class="toolbar-group">
+      <button class="btn view-btn active" data-view="2d" id="view-2d">2D</button>
+      <button class="btn view-btn" data-view="3d" id="view-3d">3D</button>
+    </div>
+    <div class="toolbar-group" id="camera-group" style="display:none">
+      <button class="btn camera-btn active" data-camera="bird">Bird's-eye</button>
+      <button class="btn camera-btn" data-camera="striker">Striker's-eye</button>
+      <button class="btn camera-btn" data-camera="keeper">Keeper's-eye</button>
+    </div>
   </header>
-  <main class="pitch-container" id="pitch-container"></main>
+  <main class="view-stack">
+    <div class="pitch-container" id="pitch-container"></div>
+    <div class="pitch-container" id="three-container"></div>
+  </main>
 `;
 
 const store = createStore();
@@ -98,3 +110,47 @@ document.querySelectorAll('.add-btn').forEach((btn) => {
 });
 
 document.getElementById('toggle-percent').addEventListener('click', () => store.toggleGoalPercent());
+
+// --- 2D / 3D view switching ---
+// three.js is only pulled in the first time the coach actually asks for
+// the 3D view, so the initial load stays small; the service worker
+// caches it for offline use afterward like everything else.
+const threeContainer = document.getElementById('three-container');
+threeContainer.style.display = 'none';
+const cameraGroup = document.getElementById('camera-group');
+let threeView = null;
+let currentView = '2d';
+
+async function setView(view) {
+  if (view === currentView) return;
+  currentView = view;
+
+  document.querySelectorAll('.view-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.view === view);
+  });
+  cameraGroup.style.display = view === '3d' ? '' : 'none';
+
+  if (view === '3d') {
+    document.getElementById('pitch-container').style.display = 'none';
+    threeContainer.style.display = '';
+    if (!threeView) {
+      const { createThreeView } = await import('./three-view.js');
+      threeView = createThreeView(threeContainer, store);
+    }
+    threeView.setActive(true);
+  } else {
+    threeContainer.style.display = 'none';
+    document.getElementById('pitch-container').style.display = '';
+    if (threeView) threeView.setActive(false);
+  }
+}
+
+document.getElementById('view-2d').addEventListener('click', () => setView('2d'));
+document.getElementById('view-3d').addEventListener('click', () => setView('3d'));
+
+document.querySelectorAll('.camera-btn').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    document.querySelectorAll('.camera-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    if (threeView) threeView.setCameraMode(btn.dataset.camera);
+  });
+});

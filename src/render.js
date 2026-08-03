@@ -6,6 +6,7 @@ import {
   shadowPolygon,
   goalCoverage,
   openGoalSegments,
+  arcHalfAngle,
 } from './geometry.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -173,15 +174,6 @@ function drawPitchMarkings(layer) {
       opacity: 0.6,
     })
   );
-}
-
-// Half-angle (degrees, from the +x axis) at which a circle of `radius`
-// crosses a vertical line `dx` away from its center — used to trim the
-// penalty arc to the portion outside the box.
-function arcHalfAngle(dx, radius) {
-  if (dx >= radius) return 0;
-  if (dx <= -radius) return 180;
-  return (Math.acos(dx / radius) * 180) / Math.PI;
 }
 
 function polarPoint(cx, cy, r, angleDeg) {
